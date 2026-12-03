@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUNBLEACHED</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Damage Vignette & Extraction Fade Curtain -->
+  <div id="damage-vignette" class="damage-vignette" aria-hidden="true"></div>
+  <div id="fade-curtain" class="fade-curtain" aria-hidden="true"></div>
+
+  <!-- Live In-Game HUD -->
+  <div id="fps-hud" class="fps-hud is-hidden" aria-hidden="true">
+    <!-- Top Left: Vitals & XP -->
+    <div class="hud-vitals g-glass">
+      <div class="bar-row">
+        <div class="bar-head"><span>Health</span><span id="hud-hp-text">100 / 100</span></div>
+        <div class="bar-track"><div id="hud-hp-fill" class="bar-fill hp"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span>Stamina</span></div>
+        <div class="bar-track"><div id="hud-stam-fill" class="bar-fill stam"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span id="hud-lvl-text">Level 1</span><span id="hud-xp-text">0 / 70 XP</span></div>
+        <div class="bar-track"><div id="hud-xp-fill" class="bar-fill xp"></div></div>
+      </div>
+    </div>
+
+    <!-- Separate Glowing Shelter Pill (appears cleanly when inside a house) -->
+    <div id="hud-shelter-pill" class="hud-shelter-pill g-glass is-hidden">Indoors · Shelter</div>
+
+    <!-- Top Center: Extraction Bearing Compass & Holdout Banner -->
+    <div class="hud-compass g-glass">
+      <span class="beacon-dot"></span>
+      <span id="hud-extract-dist">N · Ridge Helipad · 769m</span>
+    </div>
+
+    <!-- Top Right: Live Tactical Neighborhood Minimap -->
+    <div class="hud-minimap g-glass">
+      <canvas id="minimap-canvas" width="168" height="168"></canvas>
+      <span class="minimap-n">N</span>
+    </div>
+
+    <!-- Floating Damage Numbers Layer -->
+    <div id="vfx-overlay" class="vfx-overlay"></div>
+
+    <!-- Center Crosshair + Hitmarker -->
+    <div id="crosshair" class="crosshair">
+      <span class="ch-tick ch-top"></span>
+      <span class="ch-tick ch-right"></span>
+      <span class="ch-tick ch-bottom"></span>
+      <span class="ch-tick ch-left"></span>
+      <span class="ch-dot"></span>
+    </div>
+    <div id="hitmarker" class="hitmarker">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- Center-Lower Contextual Prompt (only appears when near a chest or helicopter) -->
+    <div id="world-prompt" class="world-prompt g-glass is-hidden"></div>
+
+    <!-- Bottom Right: Weapon Slots & Unlimited Reserve Ammo -->
+    <div class="hud-weapons">
+      <div id="hud-slots" class="weapon-slots"></div>
+      <div class="ammo-card g-glass">
+        <div id="ammo-weapon-name" class="ammo-weapon-name">9mm Sidearm</div>
+        <div class="ammo-readout">
+          <span id="ammo-cur">12</span>
+          <span class="ammo-slash">/</span>
+          <span class="ammo-inf">&infin;</span>
+        </div>
+        <div id="ammo-status" class="ammo-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Achievement Toast (persists over HUD) -->
+  <div id="achievement-toast" class="achievement-toast g-glass is-hidden" role="status" aria-live="polite">
+    <div class="toast-accent"></div>
+    <div>
+      <div class="toast-kicker">Achievement unlocked</div>
+      <div id="toast-title" class="toast-title">First Blood</div>
+      <div id="toast-desc" class="toast-desc">Eliminate your first zombie.</div>
+    </div>
+  </div>
+
+  <!-- 1. REVAMPED TITLE SCREEN (over live animated 3D world) -->
+  <section id="screen-title" class="screen-overlay title-screen" aria-label="Main menu">
+    <div class="title-scrim">
+      <div class="title-block">
+        <h1 class="game-logo">SUNBLEACHED</h1>
+        <p class="game-tagline">Fight your way up the valley, shelter in the pastel houses when the streets fill, and reach the ridge helicopter before the horde closes in.</p>
+        <div class="title-actions">
+          <button type="button" id="btn-play" class="g-btn-primary">Play</button>
+          <button type="button" id="btn-achievements" class="title-nav-btn">
+            <span>Achievements</span>
+            <span id="title-ach-count" class="title-ach-count">0 / 12</span>
+          </button>
+          <button type="button" id="btn-title-settings" class="title-nav-btn">
+            <span>Settings</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ACHIEVEMENTS SCREEN -->
+  <section id="screen-achievements" class="screen-overlay modal-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="ach-heading">
+    <div class="g-panel achievements-modal">
+      <div class="modal-head">
+        <h2 id="ach-heading">Achievements</h2>
+        <span id="ach-progress-label">0 of 12 unlocked</span>
+      </div>
+      <div id="ach-grid" class="ach-grid"></div>
+      <div class="modal-foot">
+        <button type="button" id="btn-ach-back" class="g-btn-primary">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PAUSE / SETTINGS MODAL -->
+  <section id="screen-pause" class="screen-overlay modal-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+    <div class="g-panel pause-modal">
+      <div class="modal-head">
+        <h2 id="pause-heading">Paused</h2>
+        <span id="pause-subtitle">Sunbleached Valley</span>
+      </div>
+
+      <div class="setting-row">
+        <label for="vol-master">SFX volume</label>
+        <input id="vol-master" type="range" min="0" max="100" value="80">
+      </div>
+
+      <div class="setting-row">
+        <label for="vol-music">Ambience &amp; music</label>
+        <input id="vol-music" type="range" min="0" max="100" value="50">
+      </div>
+
+      <div class="setting-row">
+        <label for="mouse-sens">Mouse sensitivity</label>
+        <input id="mouse-sens" type="range" min="5" max="45" value="21">
+      </div>
+
+      <div class="setting-row">
+        <label for="fov-slider">Field of view</label>
+        <input id="fov-slider" type="range" min="65" max="95" value="75">
+      </div>
+
+      <div class="setting-row">
+        <label>Sun shadow quality</label>
+        <div class="segmented" role="tablist" aria-label="Shadow quality">
+          <button type="button" role="tab" data-shadow="low" aria-selected="false">Low</button>
+          <button type="button" role="tab" data-shadow="high" aria-selected="true">High</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label>Golden-hour bloom</label>
+        <div class="segmented" role="tablist" aria-label="Bloom">
+          <button type="button" role="tab" data-bloom="off" aria-selected="false">Off</button>
+          <button type="button" role="tab" data-bloom="on" aria-selected="true">On</button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" id="btn-to-title" class="g-btn-ghost">Main menu</button>
+        <button type="button" id="btn-resume" class="g-btn-primary">Resume</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CHEST LOOT WEAPON MODAL -->
+  <section id="screen-chest" class="screen-overlay modal-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="chest-weapon-name">
+    <div class="g-panel chest-modal">
+      <div class="modal-head">
+        <h2 id="chest-weapon-name">Porch Sweeper</h2>
+        <span id="chest-weapon-rarity">Rare · Pump Shotgun</span>
+      </div>
+      <div id="chest-stats" class="chest-stats"></div>
+      <div class="chest-pros-cons">
+        <p class="pro-line"><strong>Strength:</strong> <span id="chest-pros"></span></p>
+        <p class="con-line"><strong>Tradeoff:</strong> <span id="chest-cons"></span></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="btn-chest-leave" class="g-btn-ghost">Leave</button>
+        <button type="button" id="btn-chest-equip" class="g-btn-primary">Equip weapon</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. XP LEVEL UP: PICK 1 OF 3 UPGRADES -->
+  <section id="screen-levelup" class="screen-overlay modal-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="lvl-heading">
+    <div class="g-panel levelup-modal">
+      <div class="modal-head">
+        <h2 id="lvl-heading">Level up</h2>
+        <span id="lvl-sub">Choose one upgrade for this run</span>
+      </div>
+      <div id="upgrade-cards" class="upgrade-cards"></div>
+    </div>
+  </section>
+
+  <!-- 6. EXTRACTION END SCREEN (Live 3D Golden-Hour Helicopter Orbit behind crisp editorial summary!) -->
+  <section id="screen-extracted" class="screen-overlay exit-screen is-hidden" aria-label="Extraction complete">
+    <div class="exit-live-scrim"></div>
+    <div class="exit-content">
+      <div class="exit-headline">
+        <h2>Extracted</h2>
+        <p>The pastel rooftops shrink beneath golden clouds as the chopper clears the ridge toward the coast. You made it out.</p>
+      </div>
+      <div class="exit-bottom">
+        <div id="exit-stats" class="exit-stats"></div>
+        <div class="exit-actions">
+          <button type="button" id="btn-exit-menu" class="g-btn-ghost">Main menu</button>
+          <button type="button" id="btn-exit-again" class="g-btn-primary">Play again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. OVERRUN / DEATH SCREEN -->
+  <section id="screen-overrun" class="screen-overlay death-screen is-hidden" aria-label="Overrun">
+    <div class="death-content">
+      <h2>Overrun</h2>
+      <p id="death-sub">The horde overwhelmed you in the valley. Every run begins fresh.</p>
+      <div id="death-stats" class="exit-stats"></div>
+      <div class="exit-actions">
+        <button type="button" id="btn-death-menu" class="g-btn-ghost">Main menu</button>
+        <button type="button" id="btn-death-retry" class="g-btn-primary">Try again</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

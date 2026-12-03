@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sunbleached Suburbia: Complete Game UI Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page-bg: #14161a;
+      --page-surface: #1d2027;
+      --page-border: rgba(247, 241, 227, 0.12);
+      --page-border-strong: rgba(247, 241, 227, 0.24);
+
+      /* Sunbleached Suburbia Game Palette */
+      --sun-gold: #eba03b;
+      --sun-amber: #f5c36c;
+      --sun-ivory: #f7f1e3;
+      --sun-muted: #b8b0a2;
+      --asphalt: #1b1e24;
+      --asphalt-glass: rgba(24, 27, 33, 0.84);
+      --asphalt-deep: rgba(16, 18, 22, 0.92);
+      --mint-safe: #76c9a7;
+      --coral-danger: #e06756;
+
+      --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+      /* Strict 3-size body scale below H1 and navbar wordmark */
+      --text-heading: clamp(1.5rem, 2.2vw, 2rem);
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 1320px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--page-bg);
+      color: var(--sun-ivory);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--text-body);
+      line-height: 1.55;
+      background-color: var(--page-bg);
+      color: var(--sun-ivory);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    /* Sticky Showcase Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(20, 22, 26, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--page-border);
+    }
+
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--sun-ivory);
+      white-space: nowrap;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+      overflow-x: auto;
+    }
+
+    .topnav a {
+      white-space: nowrap;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .topnav a:hover {
+      color: var(--sun-ivory);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5rem;
+    }
+
+    .intro {
+      max-width: 48rem;
+    }
+
+    .intro h1 {
+      margin: 0 0 0.75rem;
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+    }
+
+    .intro p {
+      margin: 0;
+      color: var(--sun-muted);
+      max-width: 62ch;
+    }
+
+    /* Section wrapper for each UI screen */
+    .ui-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem 2rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+      max-width: 58ch;
+    }
+
+    /* 16:9 Game Viewport Canvas Frame */
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 540px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--page-border-strong);
+      background-color: var(--asphalt);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* Shared Game UI Components */
+    .g-panel {
+      background-color: var(--asphalt-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(247, 241, 227, 0.16);
+      border-radius: 12px;
+    }
+
+    .g-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.6rem;
+      border-radius: 8px;
+      background-color: var(--sun-gold);
+      color: #1a140b;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transition: background-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .g-btn-primary:hover {
+      background-color: var(--sun-amber);
+      transform: translateY(-1px);
+    }
+
+    .g-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 8px;
+      background-color: rgba(247, 241, 227, 0.08);
+      color: var(--sun-ivory);
+      border: 1px solid rgba(247, 241, 227, 0.18);
+      font-weight: 600;
+      font-size: var(--text-body);
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .g-btn-ghost:hover {
+      background-color: rgba(247, 241, 227, 0.14);
+      border-color: rgba(247, 241, 227, 0.32);
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 0.25rem;
+      background-color: rgba(16, 18, 22, 0.75);
+      border: 1px solid rgba(247, 241, 227, 0.14);
+      border-radius: 999px;
+      gap: 0.15rem;
+    }
+
+    .segmented [role="tab"] {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--sun-muted);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .segmented [role="tab"][aria-selected="true"] {
+      background-color: var(--sun-ivory);
+      color: var(--asphalt);
+    }
+
+    /* =====================================================
+       1. TITLE SCREEN
+       ===================================================== */
+    .title-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(20, 21, 25, 0.88) 0%, rgba(20, 21, 25, 0.55) 48%, rgba(20, 21, 25, 0.15) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3.25rem 3.75rem;
+    }
+
+    .title-block {
+      max-width: 34rem;
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .game-logo {
+      margin: 0 0 0.6rem;
+      font-family: var(--font-display);
+      font-size: clamp(3.25rem, 6.2vw, 5.25rem);
+      font-weight: 800;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      color: var(--sun-ivory);
+      text-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .game-tagline {
+      margin: 0 0 2.25rem;
+      font-size: var(--text-body);
+      color: #e4dccd;
+      max-width: 40ch;
+    }
+
+    .title-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .title-menu-link {
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: rgba(247, 241, 227, 0.84);
+      padding: 0.45rem 0;
+      transition: color 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .title-menu-link:hover {
+      color: var(--sun-amber);
+      transform: translateX(4px);
+    }
+
+    .title-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: rgba(247, 241, 227, 0.7);
+    }
+
+    /* =====================================================
+       2. IN-GAME HUD
+       ===================================================== */
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      pointer-events: none;
+    }
+
+    .hud-top {
+      display: grid;
+      grid-template-columns: 270px 1fr 220px;
+      align-items: start;
+      gap: 1.25rem;
+    }
+
+    .vitals-card {
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      pointer-events: auto;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--sun-ivory);
+    }
+
+    .meter-track {
+      height: 8px;
+      border-radius: 999px;
+      background-color: rgba(247, 241, 227, 0.14);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .meter-fill.hp { width: 82%; background-color: var(--coral-danger); }
+    .meter-fill.stamina { width: 64%; background-color: var(--sun-gold); }
+
+    .shelter-line {
+      padding-top: 0.45rem;
+      border-top: 1px solid rgba(247, 241, 227, 0.12);
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    .shelter-line strong {
+      color: var(--mint-safe);
+      font-weight: 600;
+    }
+
+    /* Top-center extraction compass */
+    .compass-wrap {
+      justify-self: center;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      pointer-events: auto;
+    }
+
+    .compass-dir {
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    .compass-target {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-body);
+      color: var(--sun-amber);
+    }
+
+    .beacon-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--sun-gold);
+      box-shadow: 0 0 12px var(--sun-gold);
+    }
+
+    /* Top-right minimap & resources */
+    .minimap-col {
+      justify-self: end;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      width: 210px;
+      pointer-events: auto;
+    }
+
+    .minimap-box {
+      padding: 0.6rem;
+      aspect-ratio: 4 / 3;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .minimap-box svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    .resource-strip {
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    .resource-strip strong {
+      color: var(--sun-ivory);
+      font-weight: 700;
+    }
+
+    /* Bottom HUD: prompt + hotbar */
+    .hud-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .world-prompt {
+      padding: 0.55rem 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--sun-ivory);
+      pointer-events: auto;
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 0.4rem;
+      border-radius: 6px;
+      background-color: var(--sun-gold);
+      color: #1a140b;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-sm);
+    }
+
+    .hotbar {
+      display: grid;
+      grid-template-columns: repeat(4, 118px);
+      gap: 0.6rem;
+      pointer-events: auto;
+    }
+
+    .slot {
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .slot.is-active {
+      border-color: var(--sun-gold);
+      background-color: rgba(235, 160, 59, 0.16);
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    .slot-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      color: var(--sun-ivory);
+    }
+
+    /* =====================================================
+       3. SUPPLY CHEST LOOT MODAL
+       ===================================================== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(15, 17, 21, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .chest-modal {
+      width: 100%;
+      max-width: 760px;
+      padding: 2rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      background-color: var(--asphalt-deep);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--page-border);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      color: var(--sun-ivory);
+    }
+
+    .modal-head span {
+      font-size: var(--text-sm);
+      color: var(--sun-amber);
+      font-weight: 600;
+    }
+
+    .loot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .loot-item {
+      padding: 1.15rem;
+      border-radius: 10px;
+      background-color: rgba(247, 241, 227, 0.05);
+      border: 1px solid rgba(247, 241, 227, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .loot-item.is-rare {
+      border-color: rgba(235, 160, 59, 0.55);
+      background-color: rgba(235, 160, 59, 0.09);
+    }
+
+    .loot-qty {
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      color: var(--sun-amber);
+      line-height: 1.1;
+    }
+
+    .loot-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--text-body);
+      color: var(--sun-ivory);
+    }
+
+    .loot-desc {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 0.5rem;
+    }
+
+    .modal-foot-meta {
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    /* =====================================================
+       4. SAFE HOUSE WORKBENCH & PROGRESSION
+       ===================================================== */
+    .workbench-shell {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(19, 22, 27, 0.94) 0%, rgba(28, 30, 34, 0.88) 100%);
+      padding: 2rem 2.5rem;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 1.5rem;
+    }
+
+    .wb-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--page-border);
+    }
+
+    .wb-header h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 700;
+    }
+
+    .wb-wallet {
+      display: flex;
+      gap: 1.5rem;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    .wb-wallet strong {
+      color: var(--sun-ivory);
+      font-weight: 700;
+    }
+
+    .wb-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 2rem;
+      min-height: 0;
+    }
+
+    .wb-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .upgrade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .upgrade-row {
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      background-color: rgba(247, 241, 227, 0.045);
+      border: 1px solid rgba(247, 241, 227, 0.12);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .upgrade-row h4 {
+      margin: 0 0 0.25rem;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--sun-ivory);
+    }
+
+    .upgrade-row p {
+      margin: 0 0 0.6rem;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    .tier-pips {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .pip {
+      width: 28px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: rgba(247, 241, 227, 0.15);
+    }
+
+    .pip.is-filled {
+      background-color: var(--sun-gold);
+    }
+
+    .upgrade-cost {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.45rem;
+    }
+
+    .upgrade-cost span {
+      font-size: var(--text-sm);
+      color: var(--sun-amber);
+      font-weight: 600;
+    }
+
+    .wb-right {
+      padding: 1.35rem 1.5rem;
+      border-radius: 12px;
+      background-color: rgba(16, 18, 22, 0.65);
+      border: 1px solid var(--page-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .wb-right h4 {
+      margin: 0 0 0.35rem;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 700;
+    }
+
+    .shelter-stats {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .shelter-stats li {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--page-border);
+      color: var(--sun-muted);
+    }
+
+    .shelter-stats strong {
+      color: var(--sun-ivory);
+    }
+
+    .shelter-stats strong.safe { color: var(--mint-safe); }
+    .shelter-stats strong.warn { color: var(--coral-danger); }
+
+    /* =====================================================
+       5. NEIGHBORHOOD WORLD MAP
+       ===================================================== */
+    .map-shell {
+      position: absolute;
+      inset: 0;
+      background-color: #191c22;
+      padding: 1.75rem 2.25rem;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 1.15rem;
+    }
+
+    .map-canvas {
+      position: relative;
+      border-radius: 10px;
+      border: 1px solid var(--page-border);
+      background-color: #21252d;
+      overflow: hidden;
+    }
+
+    .map-canvas svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.4rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* =====================================================
+       6. PAUSE & SETTINGS
+       ===================================================== */
+    .pause-modal {
+      width: 100%;
+      max-width: 560px;
+      padding: 2rem 2.25rem;
+      background-color: var(--asphalt-deep);
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--page-border);
+    }
+
+    .setting-row label {
+      font-weight: 600;
+      font-size: var(--text-body);
+    }
+
+    .setting-row input[type="range"] {
+      width: 180px;
+      accent-color: var(--sun-gold);
+    }
+
+    /* =====================================================
+       7. OVERRUN / DEATH SCREEN
+       ===================================================== */
+    .death-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(120, 34, 28, 0.55) 0%, rgba(16, 15, 18, 0.94) 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.5rem;
+      gap: 1.75rem;
+    }
+
+    .death-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--coral-danger);
+      line-height: 1;
+    }
+
+    .death-sub {
+      margin: 0.5rem 0 0;
+      color: var(--sun-muted);
+      max-width: 46ch;
+    }
+
+    .run-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 1.5rem;
+      padding: 1.35rem 2rem;
+      border-top: 1px solid rgba(247, 241, 227, 0.14);
+      border-bottom: 1px solid rgba(247, 241, 227, 0.14);
+    }
+
+    .stat-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      color: var(--sun-ivory);
+    }
+
+    .stat-key {
+      font-size: var(--text-sm);
+      color: var(--sun-muted);
+    }
+
+    /* =====================================================
+       8. EXTRACTION EXIT SCREEN (BEAUTIFUL FINALE)
+       ===================================================== */
+    .exit-stage {
+      background: linear-gradient(180deg, #f3be72 0%, #e79647 42%, #7f574b 78%, #2a2429 100%);
+    }
+
+    .exit-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      opacity: 0.42;
+      mix-blend-mode: luminosity;
+    }
+
+    .exit-glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 72% 24%, rgba(255, 243, 206, 0.92) 0%, rgba(247, 193, 102, 0.45) 26%, rgba(247, 193, 102, 0) 58%),
+        linear-gradient(180deg, rgba(244, 189, 106, 0.15) 0%, rgba(24, 21, 26, 0.72) 72%, rgba(16, 15, 19, 0.94) 100%);
+    }
+
+    .chopper-svg {
+      position: absolute;
+      top: 17%;
+      right: 16%;
+      width: 190px;
+      opacity: 0.92;
+      filter: drop-shadow(0 12px 24px rgba(32, 20, 12, 0.38));
+    }
+
+    .exit-content {
+      position: absolute;
+      inset: 0;
+      padding: 3.25rem 3.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 2rem;
+    }
+
+    .exit-headline h3 {
+      margin: 0 0 0.5rem;
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 5.8vw, 4.85rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.96;
+      color: #fffaf0;
+      text-shadow: 0 12px 36px rgba(24, 16, 10, 0.45);
+    }
+
+    .exit-headline p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: #f3e5cf;
+      max-width: 52ch;
+    }
+
+    .exit-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 245, 224, 0.22);
+    }
+
+    .exit-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .stage {
+        aspect-ratio: auto;
+        min-height: 620px;
+      }
+
+      .hud-top {
+        grid-template-columns: 1fr;
+      }
+
+      .minimap-col {
+        display: none;
+      }
+
+      .hotbar {
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+      }
+
+      .wb-grid,
+      .loot-grid,
+      .run-stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">Sunbleached / UI Kit</a>
+      <nav class="topnav" aria-label="UI screens">
+        <a href="#title-screen">Title</a>
+        <a href="#hud">HUD</a>
+        <a href="#chest">Chest Loot</a>
+        <a href="#workbench">Workbench</a>
+        <a href="#world-map">World Map</a>
+        <a href="#pause">Pause</a>
+        <a href="#overrun">Overrun</a>
+        <a href="#exit-screen">Exit Screen</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <h1>Sunbleached Suburbia UI system</h1>
+      <p>Every screen and in-game overlay designed for the golden-hour Three.js build, from the opening title menu and live HUD to safe-house workbenches, supply chests, and the coastal helicopter exit screen.</p>
+    </section>
+
+    <!-- 1. TITLE SCREEN -->
+    <section class="ui-section" id="title-screen">
+      <div class="section-head">
+        <h2>Title screen</h2>
+        <p>Full-bleed golden-hour opening with a clean left-aligned menu over the suburban ridge.</p>
+      </div>
+      <div class="stage">
+        <img class="stage-bg" src="assets/direction-sunbleached.jpg" alt="Sunbleached Suburbia street at golden hour">
+        <div class="title-overlay">
+          <div></div>
+          <div class="title-block">
+            <h3 class="game-logo">SUNBLEACHED</h3>
+            <p class="game-tagline">Scavenge the cul-de-sacs, shelter when the streets fill, and reach the ridge helipad before sundown.</p>
+            <div class="title-menu">
+              <button type="button" class="g-btn-primary">Play run</button>
+              <button type="button" class="title-menu-link">Loadout &amp; blueprints</button>
+              <button type="button" class="title-menu-link">Controls</button>
+              <button type="button" class="title-menu-link">Settings</button>
+            </div>
+          </div>
+          <div class="title-footer">
+            <span>Three.js Build 0.1</span>
+            <span>WASD Move · Shift Sprint · E Interact · F Barricade</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. IN-GAME HUD -->
+    <section class="ui-section" id="hud">
+      <div class="section-head">
+        <h2>In-game HUD</h2>
+        <p>Vitals, shelter state, extraction compass, neighborhood minimap, contextual prompt, and four-slot hotbar.</p>
+      </div>
+      <div class="stage">
+        <img class="stage-bg" src="assets/direction-sunbleached.jpg" alt="Gameplay view of Sunbleached Suburbia">
+        <div class="hud-layer">
+          <div class="hud-top">
+            <div class="g-panel vitals-card">
+              <div class="meter-row">
+                <div class="meter-label"><span>Health</span><span>82 / 100</span></div>
+                <div class="meter-track"><div class="meter-fill hp"></div></div>
+              </div>
+              <div class="meter-row">
+                <div class="meter-label"><span>Stamina</span><span>64 / 100</span></div>
+                <div class="meter-track"><div class="meter-fill stamina"></div></div>
+              </div>
+              <div class="shelter-line">
+                <span>Exposure</span>
+                <strong>Near porch shelter</strong>
+              </div>
+            </div>
+
+            <div class="g-panel compass-wrap">
+              <span class="compass-dir">W</span>
+              <span class="compass-dir">NW</span>
+              <div class="compass-target">
+                <span class="beacon-dot"></span>
+                <span>Helipad ridge · 420m</span>
+              </div>
+              <span class="compass-dir">NE</span>
+              <span class="compass-dir">E</span>
+            </div>
+
+            <div class="minimap-col">
+              <div class="g-panel minimap-box">
+                <svg viewBox="0 0 200 150" aria-label="Neighborhood minimap">
+                  <rect width="200" height="150" fill="#232730"/>
+                  <path d="M 15 135 Q 85 90 120 55 T 180 22" fill="none" stroke="#454c5a" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M 55 110 L 30 70 M 112 65 L 155 85" fill="none" stroke="#393f4c" stroke-width="8" stroke-linecap="round"/>
+                  <!-- Safe houses -->
+                  <rect x="40" y="72" width="18" height="14" rx="2" fill="#76c9a7"/>
+                  <rect x="132" y="80" width="18" height="14" rx="2" fill="#76c9a7"/>
+                  <!-- Chest -->
+                  <rect x="68" y="102" width="8" height="8" rx="1.5" fill="#eba03b"/>
+                  <!-- Zombies -->
+                  <circle cx="105" cy="70" r="3.5" fill="#e06756"/>
+                  <circle cx="112" cy="75" r="3.5" fill="#e06756"/>
+                  <circle cx="100" cy="78" r="3.5" fill="#e06756"/>
+                  <circle cx="117" cy="68" r="3.5" fill="#e06756"/>
+                  <!-- Player -->
+                  <circle cx="80" cy="116" r="5" fill="#f7f1e3" stroke="#1b1e24" stroke-width="2"/>
+                  <!-- Helipad -->
+                  <circle cx="176" cy="24" r="7" fill="none" stroke="#eba03b" stroke-width="2.5"/>
+                  <circle cx="176" cy="24" r="3" fill="#eba03b"/>
+                </svg>
+              </div>
+              <div class="g-panel resource-strip">
+                <span>Scrap <strong>48</strong></span>
+                <span>Planks <strong>12</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div></div>
+
+          <div class="hud-bottom">
+            <div class="g-panel world-prompt">
+              <span class="keycap">E</span>
+              <span>Open driveway supply chest</span>
+            </div>
+            <div class="hotbar">
+              <div class="g-panel slot is-active">
+                <div class="slot-top"><span>1</span><span>Tier 2</span></div>
+                <div class="slot-name">Aluminum bat</div>
+              </div>
+              <div class="g-panel slot">
+                <div class="slot-top"><span>2</span><span>14 / 20</span></div>
+                <div class="slot-name">Nailgun</div>
+              </div>
+              <div class="g-panel slot">
+                <div class="slot-top"><span>3</span><span>x2</span></div>
+                <div class="slot-name">Field bandage</div>
+              </div>
+              <div class="g-panel slot">
+                <div class="slot-top"><span>4</span><span>x12</span></div>
+                <div class="slot-name">Cedar planks</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SUPPLY CHEST LOOT MODAL -->
+    <section class="ui-section" id="chest">
+      <div class="section-head">
+        <h2>Supply chest loot overlay</h2>
+        <p>Fast scavenge reveal when opening glowing chests along driveways, garages, and cul-de-sacs.</p>
+      </div>
+      <div class="stage">
+        <img class="stage-bg" src="assets/direction-sunbleached.jpg" alt="Supply chest background">
+        <div class="modal-backdrop">
+          <div class="g-panel chest-modal">
+            <div class="modal-head">
+              <h3>Driveway supply chest</h3>
+              <span>Backpack 14 / 20 slots</span>
+            </div>
+            <div class="loot-grid">
+              <div class="loot-item">
+                <span class="loot-qty">+18</span>
+                <span class="loot-name">Heavy scrap</span>
+                <p class="loot-desc">Used at garage workbenches for weapon and pack upgrades.</p>
+              </div>
+              <div class="loot-item">
+                <span class="loot-qty">+6</span>
+                <span class="loot-name">Cedar planks</span>
+                <p class="loot-desc">Reinforce ranch house doors and windows against roaming hordes.</p>
+              </div>
+              <div class="loot-item is-rare">
+                <span class="loot-qty">Tier 2</span>
+                <span class="loot-name">Trail pack blueprint</span>
+                <p class="loot-desc">Unlocks 8 extra carry slots and +12% sprint recovery.</p>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <span class="modal-foot-meta">Press E or Space to grab all items quickly</span>
+              <button type="button" class="g-btn-primary">Take all supplies</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SAFE HOUSE WORKBENCH & PROGRESSION -->
+    <section class="ui-section" id="workbench">
+      <div class="section-head">
+        <h2>Safe house workbench and progression</h2>
+        <p>Interactive upgrade bench inside sheltered ranch houses while waiting for street hordes to pass.</p>
+      </div>
+      <div class="stage">
+        <img class="stage-bg" src="assets/direction-sunbleached.jpg" alt="Safe house background">
+        <div class="workbench-shell">
+          <div class="wb-header">
+            <h3>Mint ranch garage workbench</h3>
+            <div class="wb-wallet">
+              <span>Scrap <strong>66</strong></span>
+              <span>Planks <strong>18</strong></span>
+              <span>Parts <strong>7</strong></span>
+            </div>
+          </div>
+
+          <div class="wb-grid">
+            <div class="wb-left">
+              <div class="segmented" role="tablist" aria-label="Upgrade category">
+                <button type="button" role="tab" aria-selected="true" data-wb="gear">Backpack</button>
+                <button type="button" role="tab" aria-selected="false" data-wb="weapons">Weapons</button>
+                <button type="button" role="tab" aria-selected="false" data-wb="barricades">Barricades</button>
+              </div>
+
+              <div class="upgrade-list" id="wbList">
+                <div class="upgrade-row">
+                  <div>
+                    <h4>Trail backpack frame</h4>
+                    <p>Expands inventory from 20 to 28 slots and trims sprint drain.</p>
+                    <div class="tier-pips">
+                      <span class="pip is-filled"></span>
+                      <span class="pip is-filled"></span>
+                      <span class="pip"></span>
+                      <span class="pip"></span>
+                    </div>
+                  </div>
+                  <div class="upgrade-cost">
+                    <span>24 Scrap · 2 Parts</span>
+                    <button type="button" class="g-btn-primary">Craft tier 3</button>
+                  </div>
+                </div>
+
+                <div class="upgrade-row">
+                  <div>
+                    <h4>Running shoes</h4>
+                    <p>Increases top sprint speed by 15% on asphalt and ridge trails.</p>
+                    <div class="tier-pips">
+                      <span class="pip is-filled"></span>
+                      <span class="pip"></span>
+                      <span class="pip"></span>
+                      <span class="pip"></span>
+                    </div>
+                  </div>
+                  <div class="upgrade-cost">
+                    <span>16 Scrap · 1 Part</span>
+                    <button type="button" class="g-btn-ghost">Craft tier 2</button>
+                  </div>
+                </div>
+
+                <div class="upgrade-row">
+                  <div>
+                    <h4>Quick-loot latch</h4>
+                    <p>Opens locked chests and car trunks 40% faster with less noise.</p>
+                    <div class="tier-pips">
+                      <span class="pip is-filled"></span>
+                      <span class="pip is-filled"></span>
+                      <span class="pip is-filled"></span>
+                      <span class="pip"></span>
+                    </div>
+                  </div>
+                  <div class="upgrade-cost">
+                    <span>30 Scrap · 3 Parts</span>
+                    <button type="button" class="g-btn-ghost">Craft tier 4</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="wb-right">
+              <div>
+                <h4>Safe house status</h4>
+                <ul class="shelter-stats">
+                  <li><span>Front door</span><strong class="safe">Bolted (100%)</strong></li>
+                  <li><span>Windows boarded</span><strong class="safe">3 of 4</strong></li>
+                  <li><span>Street horde outside</span><strong class="warn">14 zombies passing</strong></li>
+                  <li><span>Estimated clear time</span><strong>22 seconds</strong></li>
+                </ul>
+              </div>
+              <button type="button" class="g-btn-ghost">Rest &amp; pass time until clear</button>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. NEIGHBORHOOD WORLD MAP -->
+    <section class="ui-section" id="world-map">
+      <div class="section-head">
+        <h2>Open-world neighborhood map</h2>
+        <p>Full-screen route planner highlighting safe houses, unlooted chests, horde clusters, and the ridge helipad.</p>
+      </div>
+      <div class="stage">
+        <div class="map-shell">
+          <div class="modal-head" style="padding-bottom:0.75rem;">
+            <h3>Sunbleached Valley</h3>
+            <span>Distance to extraction: 420m northeast</span>
+          </div>
+          <div class="map-canvas">
+            <svg viewBox="0 0 1100 480" aria-label="Sunbleached Valley neighborhood map">
+              <rect width="1100" height="480" fill="#20242c"/>
+              <!-- Contour hills -->
+              <path d="M 680 0 Q 820 140 1100 180 L 1100 0 Z" fill="#282d37"/>
+              <path d="M 820 0 Q 930 85 1100 105 L 1100 0 Z" fill="#313743"/>
+              <!-- Main road & cul-de-sacs -->
+              <path d="M 60 410 Q 280 350 470 280 T 940 86" fill="none" stroke="#3c4352" stroke-width="28" stroke-linecap="round"/>
+              <path d="M 240 360 L 180 180 M 490 270 L 620 390 M 650 205 L 540 90" fill="none" stroke="#333946" stroke-width="18" stroke-linecap="round"/>
+              <!-- Dashed route to extraction -->
+              <path d="M 275 352 Q 410 302 470 280 T 940 86" fill="none" stroke="#eba03b" stroke-width="3" stroke-dasharray="8 8"/>
+              <!-- Horde danger zones -->
+              <circle cx="520" cy="255" r="56" fill="rgba(224, 103, 86, 0.18)" stroke="rgba(224, 103, 86, 0.55)" stroke-width="2"/>
+              <circle cx="755" cy="165" r="44" fill="rgba(224, 103, 86, 0.18)" stroke="rgba(224, 103, 86, 0.55)" stroke-width="2"/>
+              <!-- Safe houses -->
+              <rect x="198" y="295" width="32" height="24" rx="4" fill="#76c9a7"/>
+              <rect x="420" y="210" width="32" height="24" rx="4" fill="#76c9a7"/>
+              <rect x="605" y="340" width="32" height="24" rx="4" fill="#76c9a7"/>
+              <rect x="520" y="78" width="32" height="24" rx="4" fill="#76c9a7"/>
+              <!-- Supply chests -->
+              <rect x="168" y="176" width="14" height="14" rx="3" fill="#eba03b"/>
+              <rect x="360" y="345" width="14" height="14" rx="3" fill="#eba03b"/>
+              <rect x="678" y="248" width="14" height="14" rx="3" fill="#eba03b"/>
+              <rect x="820" y="135" width="14" height="14" rx="3" fill="#eba03b"/>
+              <!-- Player -->
+              <circle cx="275" cy="352" r="10" fill="#f7f1e3" stroke="#1b1e24" stroke-width="3"/>
+              <!-- Helipad Extraction -->
+              <circle cx="940" cy="86" r="24" fill="rgba(235, 160, 59, 0.2)" stroke="#eba03b" stroke-width="3"/>
+              <text x="940" y="92" text-anchor="middle" fill="#f7f1e3" font-family="Outfit, sans-serif" font-weight="700" font-size="16">H</text>
+              <!-- Map labels -->
+              <text x="275" y="382" text-anchor="middle" fill="#f7f1e3" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">You</text>
+              <text x="520" y="260" text-anchor="middle" fill="#f3a69b" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Roaming horde</text>
+              <text x="940" y="130" text-anchor="middle" fill="#f5c36c" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">Ridge helipad</text>
+            </svg>
+          </div>
+          <div class="map-legend">
+            <div class="legend-items">
+              <span class="legend-item"><span class="dot" style="background:#f7f1e3"></span>Survivor</span>
+              <span class="legend-item"><span class="dot" style="background:#76c9a7"></span>Safe house</span>
+              <span class="legend-item"><span class="dot" style="background:#eba03b"></span>Supply chest</span>
+              <span class="legend-item"><span class="dot" style="background:#e06756"></span>Horde cluster</span>
+            </div>
+            <span>Press M or Esc to close map</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PAUSE & SETTINGS -->
+    <section class="ui-section" id="pause">
+      <div class="section-head">
+        <h2>Pause and settings</h2>
+        <p>Lightweight audio, graphics, and camera controls without leaving the active world.</p>
+      </div>
+      <div class="stage">
+        <img class="stage-bg" src="assets/direction-sunbleached.jpg" alt="Paused game background">
+        <div class="modal-backdrop">
+          <div class="g-panel pause-modal">
+            <div class="modal-head">
+              <h3>Paused</h3>
+              <span>Mint Ranch District</span>
+            </div>
+            <div class="setting-row">
+              <label for="volMaster">Master volume</label>
+              <input id="volMaster" type="range" min="0" max="100" value="80">
+            </div>
+            <div class="setting-row">
+              <label for="volAmbience">Wind &amp; horde ambience</label>
+              <input id="volAmbience" type="range" min="0" max="100" value="65">
+            </div>
+            <div class="setting-row">
+              <label>Sun shadow quality</label>
+              <div class="segmented" role="tablist" aria-label="Shadow quality">
+                <button type="button" role="tab" aria-selected="false">Low</button>
+                <button type="button" role="tab" aria-selected="true">High</button>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button type="button" class="g-btn-ghost">Return to title</button>
+              <button type="button" class="g-btn-primary">Resume run</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. OVERRUN / DEATH SCREEN -->
+    <section class="ui-section" id="overrun">
+      <div class="section-head">
+        <h2>Overrun screen</h2>
+        <p>Run summary when caught outside a safe house, showing progress banked toward the next attempt.</p>
+      </div>
+      <div class="stage">
+        <img class="stage-bg" src="assets/direction-sunbleached.jpg" alt="Overrun background">
+        <div class="death-overlay">
+          <div>
+            <h3 class="death-title">Overrun</h3>
+            <p class="death-sub">The cul-de-sac horde closed in 190m short of the ridge road. Unlocked blueprints carry over to your next run.</p>
+          </div>
+          <div class="run-stats-row">
+            <div class="stat-cell"><span class="stat-val">08:42</span><span class="stat-key">Time survived</span></div>
+            <div class="stat-cell"><span class="stat-val">6</span><span class="stat-key">Chests looted</span></div>
+            <div class="stat-cell"><span class="stat-val">3</span><span class="stat-key">Houses sheltered</span></div>
+            <div class="stat-cell"><span class="stat-val">2</span><span class="stat-key">Blueprints kept</span></div>
+          </div>
+          <button type="button" class="g-btn-primary">Start new run</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. EXTRACTION EXIT SCREEN -->
+    <section class="ui-section" id="exit-screen">
+      <div class="section-head">
+        <h2>Extraction exit screen</h2>
+        <p>Golden-hour finale as the helicopter lifts off the hilltop helipad over the quiet sunlit rooftops.</p>
+      </div>
+      <div class="stage exit-stage">
+        <img class="exit-photo" src="assets/direction-sunbleached.jpg" alt="Golden hour horizon">
+        <div class="exit-glow"></div>
+        <!-- Stylized silhouette of departing rescue helicopter -->
+        <svg class="chopper-svg" viewBox="0 0 220 90" fill="none" aria-hidden="true">
+          <rect x="28" y="14" width="164" height="3.5" rx="1.75" fill="#2c211d"/>
+          <rect x="106" y="14" width="8" height="16" fill="#2c211d"/>
+          <path d="M 80 30 L 142 30 C 156 30 166 40 166 52 L 154 58 L 88 58 L 72 46 Z" fill="#2c211d"/>
+          <path d="M 134 34 L 152 36 C 158 39 161 44 161 48 L 134 48 Z" fill="#f7c873" opacity="0.85"/>
+          <path d="M 76 42 L 22 36 L 16 26 L 24 26 L 30 34 L 82 36 Z" fill="#2c211d"/>
+          <circle cx="19" cy="30" r="8" stroke="#2c211d" stroke-width="2" opacity="0.7"/>
+          <path d="M 92 58 L 86 70 M 142 58 L 148 70 M 74 70 L 164 70" stroke="#2c211d" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+
+        <div class="exit-content">
+          <div class="exit-headline">
+            <h3>Extracted</h3>
+            <p>The neighborhood shrinks beneath golden clouds as the chopper clears the ridge toward the coast. You made it out.</p>
+          </div>
+          <div class="exit-bottom">
+            <div class="exit-stats">
+              <div class="stat-cell"><span class="stat-val">14:18</span><span class="stat-key">Total time</span></div>
+              <div class="stat-cell"><span class="stat-val">11</span><span class="stat-key">Chests opened</span></div>
+              <div class="stat-cell"><span class="stat-val">4</span><span class="stat-key">Safe houses used</span></div>
+              <div class="stat-cell"><span class="stat-val">7</span><span class="stat-key">Upgrades crafted</span></div>
+            </div>
+            <button type="button" class="g-btn-primary">Play again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const WB_DATA = {
+      gear: [
+        { name: 'Trail backpack frame', desc: 'Expands inventory from 20 to 28 slots and trims sprint drain.', filled: 2, cost: '24 Scrap · 2 Parts', cta: 'Craft tier 3', primary: true },
+        { name: 'Running shoes', desc: 'Increases top sprint speed by 15% on asphalt and ridge trails.', filled: 1, cost: '16 Scrap · 1 Part', cta: 'Craft tier 2', primary: false },
+        { name: 'Quick-loot latch', desc: 'Opens locked chests and car trunks 40% faster with less noise.', filled: 3, cost: '30 Scrap · 3 Parts', cta: 'Craft tier 4', primary: false }
+      ],
+      weapons: [
+        { name: 'Spiked aluminum bat', desc: 'Adds knockback to clear porch steps without spending ammo.', filled: 2, cost: '20 Scrap · 2 Parts', cta: 'Craft tier 3', primary: true },
+        { name: 'Cordless nailgun', desc: 'Faster reload and 28-nail magazine for breaking horde chases.', filled: 1, cost: '28 Scrap · 3 Parts', cta: 'Craft tier 2', primary: false },
+        { name: 'Kitchen timer decoy', desc: 'Draws roaming street packs away from your escape alley.', filled: 1, cost: '12 Scrap · 1 Part', cta: 'Craft tier 2', primary: false }
+      ],
+      barricades: [
+        { name: 'Reinforced deadbolt', desc: 'Doubles ranch door durability while a horde pounds outside.', filled: 2, cost: '10 Planks · 12 Scrap', cta: 'Craft tier 3', primary: true },
+        { name: 'Shutter slats', desc: 'Board windows in half the time using fewer cedar planks.', filled: 1, cost: '8 Planks · 10 Scrap', cta: 'Craft tier 2', primary: false },
+        { name: 'Quiet hinge oil', desc: 'Slip out back doors without alerting zombies on the street.', filled: 2, cost: '14 Scrap · 1 Part', cta: 'Craft tier 3', primary: false }
+      ]
+    };
+
+    const wbList = document.getElementById('wbList');
+    const wbTabs = document.querySelectorAll('[data-wb]');
+
+    wbTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const items = WB_DATA[tab.dataset.wb];
+        if (!items) return;
+        wbTabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        wbList.innerHTML = items.map((item) => `
+          <div class="upgrade-row">
+            <div>
+              <h4>${item.name}</h4>
+              <p>${item.desc}</p>
+              <div class="tier-pips">
+                ${[0,1,2,3].map((i) => `<span class="pip ${i < item.filled ? 'is-filled' : ''}"></span>`).join('')}
+              </div>
+            </div>
+            <div class="upgrade-cost">
+              <span>${item.cost}</span>
+              <button type="button" class="${item.primary ? 'g-btn-primary' : 'g-btn-ghost'}">${item.cta}</button>
+            </div>
+          </div>
+        `).join('');
+      });
+    });
+  </script>
+</body>
+</html>

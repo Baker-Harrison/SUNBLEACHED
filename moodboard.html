@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zombie Apocalypse in Three.js: Visual Direction Mood Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1214;
+      --surface: #171c20;
+      --surface-elevated: #1e252b;
+      --border: rgba(240, 244, 247, 0.11);
+      --border-strong: rgba(240, 244, 247, 0.22);
+      --text-primary: #f2f5f7;
+      --text-secondary: #b4c0c8;
+      --text-muted: #8b99a3;
+
+      --accent: #e59c42;
+      --accent-ink: #14110b;
+      --accent-sun: #e59c42;
+      --accent-moss: #62b387;
+      --accent-neon: #42c9dc;
+
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+      /* Strict 3-size body scale below H1 and navbar wordmark */
+      --text-heading: clamp(1.625rem, 2.2vw, 2.125rem);
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 1360px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text-primary);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--text-body);
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(15, 18, 20, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .site-header.is-scrolled {
+      border-bottom-color: var(--border);
+      background-color: rgba(15, 18, 20, 0.96);
+    }
+
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.95rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 1.1875rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    .site-nav a {
+      white-space: nowrap;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .site-nav a:hover,
+    .site-nav a:focus-visible {
+      color: var(--text-primary);
+    }
+
+    /* Main container */
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.5rem 5rem;
+    }
+
+    /* Opening Mood Board Masthead + Immediate Triptych */
+    .board-opening {
+      padding-top: 2.25rem;
+      padding-bottom: 4rem;
+    }
+
+    .masthead-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .masthead-copy {
+      max-width: 44rem;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 4.1vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      color: var(--text-primary);
+    }
+
+    .masthead-copy p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--text-secondary);
+      max-width: 60ch;
+    }
+
+    /* Connected Segmented Control (non-button mode selector) */
+    .segmented {
+      display: inline-flex;
+      padding: 0.25rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      gap: 0.125rem;
+    }
+
+    .segmented [role="tab"] {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .segmented [role="tab"][aria-selected="true"] {
+      background-color: var(--text-primary);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    .segmented [role="tab"]:hover:not([aria-selected="true"]) {
+      color: var(--text-primary);
+    }
+
+    /* Triptych Grid */
+    .triptych {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .board-plate {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .plate-frame {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0;
+      text-align: left;
+      transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out);
+    }
+
+    .plate-frame:hover,
+    .plate-frame:focus-visible {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      outline: none;
+    }
+
+    .plate-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 280ms var(--ease-out);
+    }
+
+    .plate-frame:hover img {
+      transform: scale(1.025);
+    }
+
+    .plate-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .plate-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .plate-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .plate-link {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 160ms var(--ease-out);
+    }
+
+    .plate-link:hover {
+      color: var(--text-primary);
+    }
+
+    .plate-summary {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.25rem;
+    }
+
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .swatch-label {
+      margin-left: 0.35rem;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Spotlight Mode */
+    .spotlight-stage {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .spotlight-stage.is-active {
+      display: flex;
+    }
+
+    .triptych.is-hidden {
+      display: none;
+    }
+
+    .spotlight-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 68vh;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .spotlight-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .spotlight-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .spotlight-info {
+      max-width: 60ch;
+    }
+
+    .spotlight-info h2 {
+      margin: 0 0 0.35rem;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .spotlight-info p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--text-secondary);
+    }
+
+    /* Deep Dive Chapters */
+    .chapters {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chapter {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .chapter.is-reversed .chapter-visual {
+      order: 2;
+    }
+
+    .chapter.is-reversed .chapter-body {
+      order: 1;
+    }
+
+    .chapter-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chapter-figure {
+      margin: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      aspect-ratio: 16 / 9;
+      cursor: zoom-in;
+    }
+
+    .chapter-figure img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 280ms var(--ease-out);
+    }
+
+    .chapter-figure:hover img {
+      transform: scale(1.02);
+    }
+
+    .palette-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .palette-chip {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .palette-color {
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .palette-hex {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .chapter-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .chapter-body h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+
+    .chapter-intro {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--text-secondary);
+      max-width: 62ch;
+    }
+
+    .pillar-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+    }
+
+    .pillar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .pillar-item h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pillar-item p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--text-secondary);
+      max-width: 60ch;
+    }
+
+    .chapter-action {
+      padding-top: 0.5rem;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.3rem;
+      border-radius: 8px;
+      font-size: var(--text-body);
+      font-weight: 600;
+      background-color: var(--surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .cta-button:hover {
+      border-color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .cta-button.is-selected {
+      background-color: var(--btn-accent, var(--accent));
+      color: var(--accent-ink);
+      border-color: transparent;
+    }
+
+    /* Comparison Section */
+    .comparison-section {
+      padding: 4.5rem 0 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .comparison-header {
+      max-width: 44rem;
+      margin-bottom: 2rem;
+    }
+
+    .comparison-header h2 {
+      margin: 0 0 0.6rem;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .comparison-header p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--text-secondary);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 1rem 1.25rem 1rem 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    thead th {
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-primary);
+      border-bottom-color: var(--border-strong);
+    }
+
+    tbody th {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-primary);
+      width: 18%;
+    }
+
+    tbody td {
+      font-size: var(--text-body);
+      color: var(--text-secondary);
+      width: 27.3%;
+    }
+
+    /* Selection Footer Bar */
+    .selection-summary {
+      margin-top: 3.5rem;
+      padding: 1.5rem 1.75rem;
+      border-radius: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+    }
+
+    .selection-summary h2 {
+      margin: 0 0 0.25rem;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .selection-summary p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Lightbox Dialog */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(8, 10, 12, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: 1200px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .lightbox-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .lightbox-close {
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-size: var(--text-sm);
+      color: var(--text-primary);
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .lightbox-close:hover {
+      background-color: var(--surface-elevated);
+    }
+
+    .lightbox-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .lightbox-caption {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      max-width: 65ch;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .triptych {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .chapter {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding: 3.25rem 0;
+      }
+
+      .chapter.is-reversed .chapter-visual,
+      .chapter.is-reversed .chapter-body {
+        order: initial;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 0.85rem 1rem;
+      }
+
+      .site-nav {
+        gap: 1rem;
+      }
+
+      .site-nav a.hide-mobile {
+        display: none;
+      }
+
+      main {
+        padding: 0 1rem 3.5rem;
+      }
+
+      .board-opening {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+      }
+
+      .palette-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .lightbox {
+        padding: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#top" class="brand">Zombie Apocalypse / Three.js</a>
+      <nav class="site-nav" aria-label="Directions">
+        <a href="#sunbleached">Sunbleached</a>
+        <a href="#overgrown">Overgrown</a>
+        <a href="#neon">Neon</a>
+        <a href="#compare" class="hide-mobile">Compare</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="board-opening" aria-label="Visual mood board">
+      <div class="masthead-row">
+        <div class="masthead-copy">
+          <h1>Three visual worlds for an open-world extraction game</h1>
+          <p>Each direction builds around heavy gear progression, sheltering inside houses when hordes surge, looting supply chests, and reaching a memorable extraction exit screen.</p>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Mood board layout">
+          <button type="button" role="tab" id="tabTriptych" aria-selected="true" data-mode="triptych">Triptych</button>
+          <button type="button" role="tab" id="tabSpotlight" aria-selected="false" data-mode="spotlight">Spotlight</button>
+        </div>
+      </div>
+
+      <!-- Triptych View (Default: all 3 images immediately visible) -->
+      <div class="triptych" id="triptychGrid">
+        <article class="board-plate">
+          <button type="button" class="plate-frame" data-lightbox="sunbleached" aria-label="Inspect Sunbleached Suburbia artwork">
+            <img src="assets/direction-sunbleached.jpg" alt="Sunbleached Suburbia concept art showing pastel boarded ranch houses, glowing supply chest, lone survivor, shambling zombies, and a hilltop helipad extraction beacon at golden hour.">
+          </button>
+          <div class="plate-meta">
+            <div class="plate-header">
+              <h2 class="plate-title">Sunbleached Suburbia</h2>
+              <a href="#sunbleached" class="plate-link">Read brief</a>
+            </div>
+            <p class="plate-summary">Golden-hour low-poly neighborhood where crisp daylight shadows, backyard chests, and hilltop helipad beacons keep exploration readable and tactile.</p>
+            <div class="swatch-row" aria-label="Color palette">
+              <span class="swatch-dot" style="background:#e59c42"></span>
+              <span class="swatch-dot" style="background:#8dd1b6"></span>
+              <span class="swatch-dot" style="background:#d96d62"></span>
+              <span class="swatch-dot" style="background:#464b54"></span>
+              <span class="swatch-label">Warm daylight low-poly</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="board-plate">
+          <button type="button" class="plate-frame" data-lightbox="overgrown" aria-label="Inspect Overgrown Concrete artwork">
+            <img src="assets/direction-overgrown.jpg" alt="Overgrown Concrete concept art showing vine-covered concrete apartments, a warm amber-lit barricaded safe house window, metal supply crate, zombies in emerald fog, and an iron railway bridge.">
+          </button>
+          <div class="plate-meta">
+            <div class="plate-header">
+              <h2 class="plate-title">Overgrown Concrete</h2>
+              <a href="#overgrown" class="plate-link">Read brief</a>
+            </div>
+            <p class="plate-summary">Mist-draped brutalist town reclaimed by moss and rain, contrasting cool emerald fog with warm lantern-lit safe houses and a distant evacuation train.</p>
+            <div class="swatch-row" aria-label="Color palette">
+              <span class="swatch-dot" style="background:#62b387"></span>
+              <span class="swatch-dot" style="background:#384d48"></span>
+              <span class="swatch-dot" style="background:#e8a14a"></span>
+              <span class="swatch-dot" style="background:#1c2524"></span>
+              <span class="swatch-label">Emerald fog &amp; shelter</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="board-plate">
+          <button type="button" class="plate-frame" data-lightbox="neon" aria-label="Inspect Neon Quarantine artwork">
+            <img src="assets/direction-neon.jpg" alt="Neon Quarantine concept art showing a rain-slicked harbor intersection at twilight, a barricaded neon corner store glowing warmly, zombie swarm silhouettes, an alley supply crate, and a rescue ferry searchlight.">
+          </button>
+          <div class="plate-meta">
+            <div class="plate-header">
+              <h2 class="plate-title">Neon Quarantine</h2>
+              <a href="#neon" class="plate-link">Read brief</a>
+            </div>
+            <p class="plate-summary">Rain-slicked dusk harbor district with sodium streetlights, barricaded corner diners, glowing alley supply drops, and a ferry searchlight cutting the mist.</p>
+            <div class="swatch-row" aria-label="Color palette">
+              <span class="swatch-dot" style="background:#42c9dc"></span>
+              <span class="swatch-dot" style="background:#ef7c4c"></span>
+              <span class="swatch-dot" style="background:#263959"></span>
+              <span class="swatch-dot" style="background:#101521"></span>
+              <span class="swatch-label">Dusk rain &amp; reflections</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Spotlight View (Single large widescreen inspection) -->
+      <div class="spotlight-stage" id="spotlightStage" aria-live="polite">
+        <div class="spotlight-frame">
+          <img id="spotlightImg" src="assets/direction-sunbleached.jpg" alt="Sunbleached Suburbia concept art">
+        </div>
+        <div class="spotlight-bar">
+          <div class="spotlight-info">
+            <h2 id="spotlightTitle">Sunbleached Suburbia</h2>
+            <p id="spotlightDesc">Golden-hour low-poly neighborhood where crisp daylight shadows, backyard chests, and hilltop helipad beacons keep exploration readable and tactile.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Choose spotlight direction">
+            <button type="button" role="tab" aria-selected="true" data-spot="sunbleached">Sunbleached</button>
+            <button type="button" role="tab" aria-selected="false" data-spot="overgrown">Overgrown</button>
+            <button type="button" role="tab" aria-selected="false" data-spot="neon">Neon</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Deep Dives -->
+    <section class="chapters" aria-label="Direction breakdowns">
+      <!-- Direction 1 -->
+      <article class="chapter" id="sunbleached">
+        <div class="chapter-visual">
+          <figure class="chapter-figure" data-lightbox="sunbleached">
+            <img src="assets/direction-sunbleached.jpg" alt="Sunbleached Suburbia concept art">
+          </figure>
+          <div class="palette-strip" aria-label="Sunbleached palette tokens">
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#f2c078"></span>
+              <span class="palette-hex">#f2c078</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#e59c42"></span>
+              <span class="palette-hex">#e59c42</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#8dd1b6"></span>
+              <span class="palette-hex">#8dd1b6</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#d96d62"></span>
+              <span class="palette-hex">#d96d62</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#3e434d"></span>
+              <span class="palette-hex">#3e434d</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chapter-body">
+          <h2>Sunbleached Suburbia</h2>
+          <p class="chapter-intro">Bright, readable, and deceptively tense. Inspired by Firewatch and Project Zomboid, this direction trades pitch-black horror for a sun-baked American neighborhood rendered in crisp low-poly geometry with long directional shadows.</p>
+          <ul class="pillar-list">
+            <li class="pillar-item">
+              <h3>Open world and movement</h3>
+              <p>An angled isometric third-person camera lets you read entire cul-de-sacs, shortcut through fenced backyards, and spot wandering hordes before they cut off your street.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Safe houses and horde pressure</h3>
+              <p>Duck into pastel ranch homes when roaming packs converge. Bolt wooden doors, board windows with scavenged planks, craft upgrades at garage workbenches, and wait for the street to thin.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Chests and heavy progression</h3>
+              <p>Glowing wooden supply chests tucked in driveways and sheds drop scrap, blueprints, backpack tiers, sprint shoes, and modular weapons that visibly attach to your survivor.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Extraction and exit screen</h3>
+              <p>Ascend the winding ridge road to the hilltop radio tower helipad. The exit screen transitions into a slow golden-hour camera lift as the chopper clears the quiet pastel roofs toward the coast.</p>
+            </li>
+          </ul>
+          <div class="chapter-action">
+            <button type="button" class="cta-button" data-pick="sunbleached" style="--btn-accent: var(--accent-sun);">Choose Sunbleached Suburbia</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Direction 2 -->
+      <article class="chapter is-reversed" id="overgrown">
+        <div class="chapter-visual">
+          <figure class="chapter-figure" data-lightbox="overgrown">
+            <img src="assets/direction-overgrown.jpg" alt="Overgrown Concrete concept art">
+          </figure>
+          <div class="palette-strip" aria-label="Overgrown palette tokens">
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#94b0a7"></span>
+              <span class="palette-hex">#94b0a7</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#62b387"></span>
+              <span class="palette-hex">#62b387</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#e8a14a"></span>
+              <span class="palette-hex">#e8a14a</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#31423e"></span>
+              <span class="palette-hex">#31423e</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#182120"></span>
+              <span class="palette-hex">#182120</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chapter-body">
+          <h2>Overgrown Concrete</h2>
+          <p class="chapter-intro">Quiet, atmospheric survival in a valley town years after evacuation. Exponential green-grey fog gives Three.js deep spatial drama while keeping draw distances fast and focused on silhouettes emerging from the mist.</p>
+          <ul class="pillar-list">
+            <li class="pillar-item">
+              <h3>Open world and movement</h3>
+              <p>A grounded over-the-shoulder camera threads through moss-covered courtyards, flooded alleys, and pine ridges where sound and sightlines matter as much as speed.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Safe houses and horde pressure</h3>
+              <p>Multi-story concrete apartments act as sanctuaries when fog thickens and hordes sweep the cobblestones. Warm amber lantern light signals claimed shelters where you rest, cook, and repair gear.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Chests and heavy progression</h3>
+              <p>Weathered military lockboxes reward methodical scavenging with silenced tools, stronger flashlights, stamina tonics, rain cloaks, and crowbars that unlock higher-tier zones.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Extraction and exit screen</h3>
+              <p>Cross the misty iron railway bridge to board the idling evacuation train. The exit screen lingers as the railcar glides out of the emerald valley into a wide, clearing sunrise.</p>
+            </li>
+          </ul>
+          <div class="chapter-action">
+            <button type="button" class="cta-button" data-pick="overgrown" style="--btn-accent: var(--accent-moss);">Choose Overgrown Concrete</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Direction 3 -->
+      <article class="chapter" id="neon">
+        <div class="chapter-visual">
+          <figure class="chapter-figure" data-lightbox="neon">
+            <img src="assets/direction-neon.jpg" alt="Neon Quarantine concept art">
+          </figure>
+          <div class="palette-strip" aria-label="Neon palette tokens">
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#42c9dc"></span>
+              <span class="palette-hex">#42c9dc</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#ef7c4c"></span>
+              <span class="palette-hex">#ef7c4c</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#9ef0b8"></span>
+              <span class="palette-hex">#9ef0b8</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#263959"></span>
+              <span class="palette-hex">#263959</span>
+            </div>
+            <div class="palette-chip">
+              <span class="palette-color" style="background:#101521"></span>
+              <span class="palette-hex">#101521</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chapter-body">
+          <h2>Neon Quarantine</h2>
+          <p class="chapter-intro">Kinetic dusk-noir action in a rain-drenched harbor district. Wet reflective puddles, emissive storefront tubing, and sweeping searchlights let Three.js post-processing and dynamic point lights shine.</p>
+          <ul class="pillar-list">
+            <li class="pillar-item">
+              <h3>Open world and movement</h3>
+              <p>An elevated tactical three-quarter view turns wet city blocks, alleys, and docks into high-contrast arenas with clear flanking routes and fast dash-and-kite combat.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Safe houses and horde pressure</h3>
+              <p>Retreat inside shuttered corner diners and convenience stores reinforced with sandbags. Trigger steel shutters, upgrade loadouts under warm interior light, and time your breakout between waves.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Chests and heavy progression</h3>
+              <p>Glowing beacon-lit supply drops in side alleys unlock weapon mods, decoy flares, portable turrets, armor plates, and keycards that open dockside shortcuts.</p>
+            </li>
+            <li class="pillar-item">
+              <h3>Extraction and exit screen</h3>
+              <p>Push through the harbor checkpoint toward the sweeping ferry searchlight. The exit screen pans over dark glassy water as the boat pulls away from the glowing skyline beneath clear stars.</p>
+            </li>
+          </ul>
+          <div class="chapter-action">
+            <button type="button" class="cta-button" data-pick="neon" style="--btn-accent: var(--accent-neon);">Choose Neon Quarantine</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Comparison Matrix -->
+    <section class="comparison-section" id="compare" aria-label="Comparison across gameplay pillars">
+      <div class="comparison-header">
+        <h2>How each direction shapes the Three.js build</h2>
+        <p>Every option delivers open-world traversal, deep upgrades, shelter interiors, loot chests, and a scenic extraction finale with a distinct technical and emotional feel.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pillar</th>
+              <th>Sunbleached Suburbia</th>
+              <th>Overgrown Concrete</th>
+              <th>Neon Quarantine</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Camera &amp; feel</th>
+              <td>Angled isometric exploration, crisp and tactile</td>
+              <td>Third-person over-the-shoulder, tense and moody</td>
+              <td>Elevated tactical three-quarter, fast and kinetic</td>
+            </tr>
+            <tr>
+              <th>Progression loop</th>
+              <td>Workbench crafting, backpack tiers, gear visually equipped</td>
+              <td>Stealth tools, lantern &amp; battery upgrades, zone keys</td>
+              <td>Weapon mods, tactical flares, portable turrets, armor</td>
+            </tr>
+            <tr>
+              <th>Safe houses</th>
+              <td>Boarded ranch homes with backyard escape routes</td>
+              <td>Second-floor apartment refuges lit by amber lanterns</td>
+              <td>Sandbagged corner diners with roll-down shutters</td>
+            </tr>
+            <tr>
+              <th>Three.js signature</th>
+              <td>Flat-shaded low-poly meshes, crisp sun shadow maps</td>
+              <td>Layered exponential fog, wet normal maps, warm point lights</td>
+              <td>Bloom emissives, puddle reflections, volumetric searchlight</td>
+            </tr>
+            <tr>
+              <th>Exit screen</th>
+              <td>Helicopter liftoff over golden coastal rooftops</td>
+              <td>Evacuation train emerging from mist into dawn valley</td>
+              <td>Rescue ferry crossing dark water under a starry sky</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="selection-summary" id="selectionSummary" aria-live="polite">
+        <div>
+          <h2 id="selectionHeading">No direction locked in yet</h2>
+          <p id="selectionText">Click any direction button above to shortlist your favorite look before we scaffold the Three.js prototype.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fullscreen Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <div class="lightbox-top">
+        <h2 class="lightbox-title" id="lightboxTitle">Artwork</h2>
+        <button type="button" class="lightbox-close" id="lightboxClose">Close</button>
+      </div>
+      <img class="lightbox-img" id="lightboxImg" src="" alt="">
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <script>
+    const DIRECTIONS = {
+      sunbleached: {
+        title: 'Sunbleached Suburbia',
+        src: 'assets/direction-sunbleached.jpg',
+        alt: 'Sunbleached Suburbia concept art in golden-hour low-poly style',
+        desc: 'Golden-hour low-poly neighborhood where crisp daylight shadows, backyard chests, and hilltop helipad beacons keep exploration readable and tactile.',
+        note: 'Shortlisted: Sunbleached Suburbia. Next step: scaffold the Three.js isometric neighborhood, backpack progression, enterable ranch safe houses, supply chests, and the coastal helipad exit screen.'
+      },
+      overgrown: {
+        title: 'Overgrown Concrete',
+        src: 'assets/direction-overgrown.jpg',
+        alt: 'Overgrown Concrete concept art in misty emerald-grey style',
+        desc: 'Mist-draped brutalist town reclaimed by moss and rain, contrasting cool emerald fog with warm lantern-lit safe houses and a distant evacuation train.',
+        note: 'Shortlisted: Overgrown Concrete. Next step: scaffold the Three.js third-person foggy valley town, stealth and lantern progression, warm apartment refuges, lockboxes, and the dawn railway exit screen.'
+      },
+      neon: {
+        title: 'Neon Quarantine',
+        src: 'assets/direction-neon.jpg',
+        alt: 'Neon Quarantine concept art in rain-slicked dusk-noir harbor style',
+        desc: 'Rain-slicked dusk harbor district with sodium streetlights, barricaded corner diners, glowing alley supply drops, and a ferry searchlight cutting the mist.',
+        note: 'Shortlisted: Neon Quarantine. Next step: scaffold the Three.js rain-lit harbor district, weapon mod progression, barricaded corner store shelters, alley supply drops, and the starry ferry exit screen.'
+      }
+    };
+
+    // Header scroll border
+    const header = document.getElementById('siteHeader');
+    const syncHeader = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 12);
+    };
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    syncHeader();
+
+    // Triptych / Spotlight mode toggle
+    const tabTriptych = document.getElementById('tabTriptych');
+    const tabSpotlight = document.getElementById('tabSpotlight');
+    const triptychGrid = document.getElementById('triptychGrid');
+    const spotlightStage = document.getElementById('spotlightStage');
+
+    const setMode = (mode) => {
+      const isSpot = mode === 'spotlight';
+      tabTriptych.setAttribute('aria-selected', String(!isSpot));
+      tabSpotlight.setAttribute('aria-selected', String(isSpot));
+      triptychGrid.classList.toggle('is-hidden', isSpot);
+      spotlightStage.classList.toggle('is-active', isSpot);
+    };
+
+    tabTriptych.addEventListener('click', () => setMode('triptych'));
+    tabSpotlight.addEventListener('click', () => setMode('spotlight'));
+
+    // Spotlight switcher
+    const spotButtons = document.querySelectorAll('[data-spot]');
+    const spotImg = document.getElementById('spotlightImg');
+    const spotTitle = document.getElementById('spotlightTitle');
+    const spotDesc = document.getElementById('spotlightDesc');
+
+    spotButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.spot;
+        const item = DIRECTIONS[key];
+        if (!item) return;
+        spotButtons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        spotImg.src = item.src;
+        spotImg.alt = item.alt;
+        spotTitle.textContent = item.title;
+        spotDesc.textContent = item.desc;
+      });
+    });
+
+    // Direction picker
+    const pickButtons = document.querySelectorAll('[data-pick]');
+    const selectionHeading = document.getElementById('selectionHeading');
+    const selectionText = document.getElementById('selectionText');
+
+    pickButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.pick;
+        const item = DIRECTIONS[key];
+        if (!item) return;
+        pickButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-selected', active);
+          b.textContent = active ? `Selected: ${DIRECTIONS[b.dataset.pick].title}` : `Choose ${DIRECTIONS[b.dataset.pick].title}`;
+        });
+        selectionHeading.textContent = item.title;
+        selectionText.textContent = item.note;
+      });
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    const openLightbox = (key) => {
+      const item = DIRECTIONS[key];
+      if (!item) return;
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.alt;
+      lightboxTitle.textContent = item.title;
+      lightboxCaption.textContent = item.desc;
+      lightbox.classList.add('is-open');
+      lightboxClose.focus();
+    };
+
+    const closeLightbox = () => {
+      lightbox.classList.remove('is-open');
+    };
+
+    document.querySelectorAll('[data-lightbox]').forEach((el) => {
+      el.addEventListener('click', () => openLightbox(el.dataset.lightbox));
+    });
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
+        closeLightbox();
+      }
+    });
+  </script>
+</body>
+</html>
